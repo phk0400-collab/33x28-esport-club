@@ -40,7 +40,7 @@ The site is plain HTML, CSS, and JavaScript, so no frontend build tool or reposi
 
 ### Render backend
 
-The root `render.yaml` is a Render Blueprint for a free demo API. In the Render Dashboard, choose **New → Blueprint**, connect this repository, and apply the Blueprint. It configures the API health check, production CORS origin, and generated JWT secret. Render prompts for `ADMIN_PASSWORD`; set a unique password with at least 12 characters and do not reuse the local development password.
+The root `render.yaml` is a Render Blueprint for a free demo API. In the Render Dashboard, choose **New → Blueprint**, connect this repository, and apply the Blueprint. It configures the API health check, production CORS origin, and generated JWT secret. Render prompts for `ADMIN_PASSWORD`; set a unique password with at least 12 characters and do not reuse the local development password. The build compiles `sqlite3` from source so its native module matches Render's Linux `glibc` version.
 
 The free service has no persistent disk: it spins down after 15 minutes without traffic, and Render discards local filesystem changes when it spins down or redeploys. The SQLite database and admin changes can therefore reset; the API reseeds the sample data at startup. This is suitable for a class demo, not for real business data or a production service. After the service is live, set GitHub's `API_BASE_URL` variable to the Render URL ending in `/api`, then rerun the Pages workflow.
 
