@@ -9,8 +9,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
-    <script src="script.js" defer></script>
+    <link rel="stylesheet" href="./style.css">
+    <script src="./api-config.js" defer></script>
+    <script src="./script.js" defer></script>
 </head>
 <body>
     <nav class="navbar" aria-label="เมนูหลัก">
@@ -29,11 +30,18 @@
                 <a href="#pricing">ราคาและโปรโมชัน</a>
                 <a href="#contact">ติดต่อร้าน</a>
                 <a class="nav-cta" href="tel:0839977750">โทรเลย <span aria-hidden="true">↗</span></a>
+                <button class="nav-cta nav-admin-trigger" id="admin-trigger" type="button" aria-haspopup="dialog">Admin</button>
             </div>
         </div>
     </nav>
 
     <main>
+        <div class="container">
+            <p class="api-status-banner" id="api-status-banner" role="status" aria-live="polite" hidden>
+                <span class="api-spinner" aria-hidden="true"></span>
+                <span id="api-status-text"></span>
+            </p>
+        </div>
         <header class="hero" id="home">
             <div class="hero-grid" aria-hidden="true"></div>
             <div class="container hero-content">
@@ -65,7 +73,7 @@
                     <article class="zone-card zone-pc">
                         <span class="card-index">ZONE 01</span>
                         <span class="zone-icon" aria-hidden="true">⌨</span>
-                        <h3>Main Hall <span>14 PC</span></h3>
+                        <h3>Main Hall <span id="pc-table-count">14 PC</span></h3>
                         <p>สเปก Ryzen 5 7500F และ RTX 5060 เลือกจอได้ตั้งแต่ ZOWIE 144Hz ถึง ROG 360Hz</p>
                         <div class="zone-pc-links">
                             <a href="#seating" class="text-link">ดูผังที่นั่ง <span aria-hidden="true">→</span></a>
@@ -81,6 +89,7 @@
                         <h3>PlayStation 5</h3>
                         <p>ชวนเพื่อนเล่นเกมคอนโซลที่ชอบ มีทั้งเกมแข่งกีฬา ต่อสู้ และเล่นด้วยกัน</p>
                         <span class="zone-price">100 บาท / ชั่วโมง</span>
+                        <span class="zone-status" data-zone-status="PLAYSTATION_5" data-status="AVAILABLE">พร้อมใช้ · AVAILABLE</span>
                     </article>
                     <article class="zone-card zone-pool">
                         <span class="card-index">ZONE 03</span>
@@ -88,6 +97,7 @@
                         <h3>Member Pool Table</h3>
                         <p>พักจากหน้าจอแล้วมาดวลพูล สมาชิกเล่นได้ฟรี</p>
                         <span class="member-tag">MEMBERS PLAY FREE</span>
+                        <span class="zone-status" data-zone-status="POOL_TABLE" data-status="AVAILABLE">พร้อมใช้ · AVAILABLE</span>
                     </article>
                 </div>
                 <p class="gear-note"><span>GEAR</span> ZOWIE · ROG · Logitech G · HyperX · TTRacing · MSI · NVIDIA</p>
@@ -171,25 +181,25 @@
                     <div class="seat-panel">
                         <div class="seat-panel-top">
                             <span class="seat-panel-label"><i></i> MAIN HALL · 14 PC</span>
-                            <span class="seat-live">หมายเลขเครื่องและรุ่นจอ</span>
+                            <span class="seat-live" id="seat-live">สถานะตัวอย่างจาก mock data · ไม่ใช่ข้อมูลสด</span>
                         </div>
-                        <div class="seat-grid" aria-label="ผังที่นั่ง PC Main Hall">
-                            <article class="seat-card" data-brand="MSI" data-refresh="300"><span>PC 01</span><b>MSI</b><small>300Hz</small></article>
-                            <article class="seat-card" data-brand="MSI" data-refresh="300"><span>PC 02</span><b>MSI</b><small>300Hz</small></article>
-                            <article class="seat-card" data-brand="MSI" data-refresh="300"><span>PC 03</span><b>MSI</b><small>300Hz</small></article>
-                            <article class="seat-card" data-brand="MSI" data-refresh="300"><span>PC 04</span><b>MSI</b><small>300Hz</small></article>
-                            <article class="seat-card" data-brand="ROG" data-refresh="360"><span>PC 05</span><b>ROG</b><small>360Hz</small></article>
-                            <article class="seat-card" data-brand="ROG" data-refresh="360"><span>PC 06</span><b>ROG</b><small>360Hz</small></article>
-                            <article class="seat-card" data-brand="ROG" data-refresh="360"><span>PC 07</span><b>ROG</b><small>360Hz</small></article>
-                            <article class="seat-card" data-brand="ROG" data-refresh="360"><span>PC 08</span><b>ROG</b><small>360Hz</small></article>
-                            <article class="seat-card" data-brand="ZOWIE" data-refresh="144"><span>PC 09</span><b>ZOWIE</b><small>144Hz</small></article>
-                            <article class="seat-card" data-brand="ZOWIE" data-refresh="144"><span>PC 10</span><b>ZOWIE</b><small>144Hz</small></article>
-                            <article class="seat-card" data-brand="ZOWIE" data-refresh="144"><span>PC 11</span><b>ZOWIE</b><small>144Hz</small></article>
-                            <article class="seat-card" data-brand="ZOWIE" data-refresh="144"><span>PC 12</span><b>ZOWIE</b><small>144Hz</small></article>
-                            <article class="seat-card" data-brand="ZOWIE" data-refresh="144"><span>PC 13</span><b>ZOWIE</b><small>144Hz</small></article>
-                            <article class="seat-card" data-brand="ROG" data-refresh="360"><span>PC 14</span><b>ROG</b><small>360Hz</small></article>
+                        <div class="seat-grid" id="seat-grid" aria-label="ผังที่นั่ง PC Main Hall">
+                            <article class="seat-card" data-brand="MSI" data-refresh="300" data-status="AVAILABLE"><span>PC-01</span><b>MSI</b><small>300Hz</small><em>พร้อมใช้</em></article>
+                            <article class="seat-card" data-brand="MSI" data-refresh="300" data-status="OCCUPIED"><span>PC-02</span><b>MSI</b><small>300Hz</small><em>กำลังใช้งาน</em></article>
+                            <article class="seat-card" data-brand="MSI" data-refresh="300" data-status="AVAILABLE"><span>PC-03</span><b>MSI</b><small>300Hz</small><em>พร้อมใช้</em></article>
+                            <article class="seat-card" data-brand="MSI" data-refresh="300" data-status="AVAILABLE"><span>PC-04</span><b>MSI</b><small>300Hz</small><em>พร้อมใช้</em></article>
+                            <article class="seat-card" data-brand="ROG" data-refresh="360" data-status="OCCUPIED"><span>PC-05</span><b>ROG</b><small>360Hz</small><em>กำลังใช้งาน</em></article>
+                            <article class="seat-card" data-brand="ROG" data-refresh="360" data-status="AVAILABLE"><span>PC-06</span><b>ROG</b><small>360Hz</small><em>พร้อมใช้</em></article>
+                            <article class="seat-card" data-brand="ROG" data-refresh="360" data-status="OCCUPIED"><span>PC-07</span><b>ROG</b><small>360Hz</small><em>กำลังใช้งาน</em></article>
+                            <article class="seat-card" data-brand="ROG" data-refresh="360" data-status="AVAILABLE"><span>PC-08</span><b>ROG</b><small>360Hz</small><em>พร้อมใช้</em></article>
+                            <article class="seat-card" data-brand="ZOWIE" data-refresh="144" data-status="AVAILABLE"><span>PC-09</span><b>ZOWIE</b><small>144Hz</small><em>พร้อมใช้</em></article>
+                            <article class="seat-card" data-brand="ZOWIE" data-refresh="144" data-status="MAINTENANCE"><span>PC-10</span><b>ZOWIE</b><small>144Hz</small><em>ปิดปรับปรุง</em></article>
+                            <article class="seat-card" data-brand="ZOWIE" data-refresh="144" data-status="AVAILABLE"><span>PC-11</span><b>ZOWIE</b><small>144Hz</small><em>พร้อมใช้</em></article>
+                            <article class="seat-card" data-brand="ZOWIE" data-refresh="144" data-status="AVAILABLE"><span>PC-12</span><b>ZOWIE</b><small>144Hz</small><em>พร้อมใช้</em></article>
+                            <article class="seat-card" data-brand="ZOWIE" data-refresh="144" data-status="AVAILABLE"><span>PC-13</span><b>ZOWIE</b><small>144Hz</small><em>พร้อมใช้</em></article>
+                            <article class="seat-card" data-brand="ROG" data-refresh="360" data-status="OCCUPIED"><span>PC-14</span><b>ROG</b><small>360Hz</small><em>กำลังใช้งาน</em></article>
                         </div>
-                        <p class="seat-hint"><span aria-hidden="true">⌖</span> ผังแสดงหมายเลขเครื่องและสเปกจอ</p>
+                        <p class="seat-hint" id="seat-summary"><span aria-hidden="true">⌖</span> พร้อมใช้ 9 · กำลังใช้งาน 4 · ปิดปรับปรุง 1 (ข้อมูลตัวอย่าง)</p>
                     </div>
                     <aside class="spec-panel">
                         <p class="panel-kicker">DISPLAY FILTER</p>
@@ -342,5 +352,111 @@
             <a class="back-top" href="#home">กลับด้านบน ↑</a>
         </div>
     </footer>
+
+    <dialog class="site-dialog" id="admin-login-dialog" aria-labelledby="admin-login-title">
+        <div class="dialog-inner">
+            <div class="dialog-heading">
+                <div>
+                    <p class="section-kicker">33X28 · STAFF ACCESS</p>
+                    <h2 id="admin-login-title">เข้าสู่ระบบแอดมิน</h2>
+                </div>
+                <button class="dialog-close" type="button" data-close-dialog aria-label="ปิดหน้าต่าง">×</button>
+            </div>
+            <form class="dialog-form" id="admin-login-form">
+                <label>ชื่อผู้ใช้
+                    <input name="username" type="text" autocomplete="username" required maxlength="50">
+                </label>
+                <label>รหัสผ่าน
+                    <input name="password" type="password" autocomplete="current-password" required maxlength="256">
+                </label>
+                <p class="admin-message" id="admin-login-message" role="status" aria-live="polite" hidden></p>
+                <button class="button button-primary" type="submit">เข้าสู่ระบบ</button>
+            </form>
+        </div>
+    </dialog>
+
+    <dialog class="site-dialog admin-panel-dialog" id="admin-panel-dialog" aria-labelledby="admin-panel-title">
+        <div class="dialog-inner">
+            <div class="dialog-heading">
+                <div>
+                    <p class="section-kicker">33X28 · ADMIN CONTROL</p>
+                    <h2 id="admin-panel-title">จัดการร้าน</h2>
+                    <p class="admin-account-label" id="admin-account-label"></p>
+                </div>
+                <div class="dialog-actions">
+                    <button class="button button-ghost" id="admin-logout" type="button">ออกจากระบบ</button>
+                    <button class="dialog-close" type="button" data-close-dialog aria-label="ปิดหน้าต่าง">×</button>
+                </div>
+            </div>
+            <p class="admin-message" id="admin-panel-message" role="status" aria-live="polite" hidden></p>
+            <div class="admin-panel-grid">
+                <section class="admin-section" aria-labelledby="admin-tables-title">
+                    <h3 id="admin-tables-title">โต๊ะและเครื่องเล่น</h3>
+                    <form class="admin-create-form" id="create-table-form">
+                        <h4>เพิ่มโต๊ะ / เครื่อง</h4>
+                        <label>หมายเลข
+                            <input name="table_number" type="text" required maxlength="20" pattern="[A-Za-z0-9-]+">
+                        </label>
+                        <label>โซน
+                            <select name="zone" required>
+                                <option value="MAIN_HALL_PC">Main Hall PC</option>
+                                <option value="PLAYSTATION_5">PlayStation 5</option>
+                                <option value="POOL_TABLE">Pool Table</option>
+                            </select>
+                        </label>
+                        <label>สเปก / รายละเอียด
+                            <input name="spec_summary" type="text" maxlength="255">
+                        </label>
+                        <div class="admin-form-row">
+                            <label>บาท / ชั่วโมง
+                                <input name="hourly_rate" type="number" min="0" step="0.01" value="50" required>
+                            </label>
+                            <label>สถานะ
+                                <select name="status">
+                                    <option value="AVAILABLE">พร้อมใช้</option>
+                                    <option value="OCCUPIED">กำลังใช้งาน</option>
+                                    <option value="MAINTENANCE">ปิดปรับปรุง</option>
+                                </select>
+                            </label>
+                        </div>
+                        <button class="button button-primary" type="submit">เพิ่มรายการ</button>
+                    </form>
+                    <div class="admin-record-list" id="admin-table-list"></div>
+                </section>
+                <section class="admin-section" aria-labelledby="admin-menus-title">
+                    <h3 id="admin-menus-title">เมนูอาหารและเครื่องดื่ม</h3>
+                    <form class="admin-create-form" id="create-menu-form">
+                        <h4>เพิ่มเมนู</h4>
+                        <label>ชื่อเมนู
+                            <input name="name" type="text" required maxlength="120">
+                        </label>
+                        <label>หมวดหมู่
+                            <select name="category" required>
+                                <option value="BURGERS">เบอร์เกอร์</option>
+                                <option value="MAINS">อาหารจานหลัก</option>
+                                <option value="SNACKS">ของทานเล่น</option>
+                                <option value="SWEETS">ของหวาน</option>
+                                <option value="DRINKS">เครื่องดื่ม</option>
+                            </select>
+                        </label>
+                        <label>รายละเอียด
+                            <textarea name="description" rows="2" maxlength="5000"></textarea>
+                        </label>
+                        <div class="admin-form-row">
+                            <label>ราคา (เว้นว่างเพื่อสอบถาม)
+                                <input name="price" type="number" min="0" step="0.01">
+                            </label>
+                            <label>หมายเหตุราคา
+                                <input name="price_note" type="text" maxlength="100">
+                            </label>
+                        </div>
+                        <label class="admin-checkbox"><input name="is_available" type="checkbox" checked> พร้อมจำหน่าย</label>
+                        <button class="button button-primary" type="submit">เพิ่มเมนู</button>
+                    </form>
+                    <div class="admin-record-list admin-menu-list" id="admin-menu-list"></div>
+                </section>
+            </div>
+        </div>
+    </dialog>
 </body>
 </html>

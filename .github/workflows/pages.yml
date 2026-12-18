@@ -25,10 +25,51 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Prepare website files
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.18.0'
+
+      - name: Install dependencies and run tests
+        run: |
+          npm ci
+          npm test
+
+      - name: Prepare website and configure the API URL
+        env:
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
         run: |
           mkdir _site
           cp index.html style.css script.js _site/
+          node --input-type=module <<'NODE'
+          import { writeFileSync } from 'node:fs';
+
+          const value = process.env.API_BASE_URL;
+          if (!value) {
+            writeFileSync('_site/api-config.js', 'window.API_BASE_URL = "";\n');
+            console.warn('API_BASE_URL is not set; the site will deploy with offline fallback until configured.');
+          } else {
+            const apiUrl = new URL(value);
+            const apiPath = apiUrl.pathname.replace(/\/+$/, '');
+            if (
+              apiUrl.protocol !== 'https:' ||
+              apiUrl.username ||
+              apiUrl.password ||
+              apiUrl.search ||
+              apiUrl.hash ||
+              !apiPath.endsWith('/api')
+            ) {
+              throw new Error('API_BASE_URL must be an HTTPS URL ending in /api, without credentials, query, or fragment.');
+            }
+
+            const normalizedUrl = `${apiUrl.origin}${apiPath}`;
+            writeFileSync('_site/api-config.js', `window.API_BASE_URL = ${JSON.stringify(normalizedUrl)};\n`);
+          }
+          NODE
+          test -s _site/index.html
+          test -s _site/style.css
+          test -s _site/script.js
+          test -s _site/api-config.js
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5

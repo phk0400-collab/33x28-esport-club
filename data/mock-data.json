@@ -1,0 +1,491 @@
+{
+  "project": "33X28 E-Sport Club · Pattaya",
+  "description": "Database Schema Specification & Mock Seed Data สำหรับระบบจัดการโต๊ะและเมนู (พร้อมระบบสิทธิ์ RBAC และ Soft Delete)",
+  "rbac_rules": {
+    "roles": [
+      "ADMIN",
+      "CUSTOMER"
+    ],
+    "middleware": "requireRole('ADMIN')",
+    "admin_only_endpoints": [
+      {
+        "method": "POST",
+        "path": "/api/admin/tables",
+        "action": "เพิ่มโต๊ะ/เครื่องใหม่ (เช็กเลขโต๊ะซ้ำ)"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/admin/tables/:id",
+        "action": "ลบโต๊ะแบบ Soft Delete (is_active = false) เมื่อสถานะไม่ใช่ OCCUPIED"
+      },
+      {
+        "method": "POST",
+        "path": "/api/admin/menus",
+        "action": "เพิ่มรายการเมนูใหม่ (ตรวจความถูกต้องของชื่อและราคา)"
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/admin/menus/:id",
+        "action": "ลบเมนูแบบ Soft Delete (is_deleted = true, is_available = false)"
+      }
+    ]
+  },
+  "schema": {
+    "users": [
+      "id (PK)",
+      "username (UNIQUE)",
+      "password_hash",
+      "display_name",
+      "role ('ADMIN' | 'CUSTOMER')",
+      "created_at"
+    ],
+    "tables": [
+      "id (PK)",
+      "table_number (UNIQUE)",
+      "zone",
+      "spec_summary",
+      "hourly_rate",
+      "status ('AVAILABLE' | 'OCCUPIED' | 'MAINTENANCE')",
+      "is_active (BOOLEAN)",
+      "created_at",
+      "updated_at"
+    ],
+    "menu_items": [
+      "id (PK)",
+      "name",
+      "category",
+      "description",
+      "price (NULLABLE)",
+      "price_note",
+      "is_available (BOOLEAN)",
+      "is_deleted (BOOLEAN)",
+      "created_at",
+      "updated_at"
+    ],
+    "audit_logs": [
+      "id (PK)",
+      "admin_id (FK -> users.id)",
+      "action",
+      "target_table",
+      "target_id",
+      "detail",
+      "timestamp"
+    ]
+  },
+  "mock_data": {
+    "users": [
+      {
+        "id": 1,
+        "username": "admin_33x28",
+        "display_name": "ผู้ดูแลระบบ 33X28",
+        "role": "ADMIN"
+      },
+      {
+        "id": 2,
+        "username": "staff_bar",
+        "display_name": "พนักงานเคาน์เตอร์/บาร์",
+        "role": "ADMIN"
+      },
+      {
+        "id": 3,
+        "username": "gamer_01",
+        "display_name": "สมาชิกทั่วไป 01",
+        "role": "CUSTOMER"
+      }
+    ],
+    "tables": [
+      {
+        "id": 1,
+        "table_number": "PC-01",
+        "zone": "MAIN_HALL_PC",
+        "spec_summary": "Ryzen 5 7500F | RTX 5060 | RAM 32GB | จอ MSI 300Hz",
+        "hourly_rate": 50,
+        "status": "AVAILABLE",
+        "is_active": true
+      },
+      {
+        "id": 2,
+        "table_number": "PC-02",
+        "zone": "MAIN_HALL_PC",
+        "spec_summary": "Ryzen 5 7500F | RTX 5060 | RAM 32GB | จอ MSI 300Hz",
+        "hourly_rate": 50,
+        "status": "OCCUPIED",
+        "is_active": true
+      },
+      {
+        "id": 3,
+        "table_number": "PC-03",
+        "zone": "MAIN_HALL_PC",
+        "spec_summary": "Ryzen 5 7500F | RTX 5060 | RAM 32GB | จอ MSI 300Hz",
+        "hourly_rate": 50,
+        "status": "AVAILABLE",
+        "is_active": true
+      },
+      {
+        "id": 4,
+        "table_number": "PC-04",
+        "zone": "MAIN_HALL_PC",
+        "spec_summary": "Ryzen 5 7500F | RTX 5060 | RAM 32GB | จอ MSI 300Hz",
+        "hourly_rate": 50,
+        "status": "AVAILABLE",
+        "is_active": true
+      },
+      {
+        "id": 5,
+        "table_number": "PC-05",
+        "zone": "MAIN_HALL_PC",
+        "spec_summary": "Ryzen 5 7500F | RTX 5060 | RAM 32GB | จอ ROG 360Hz",
+        "hourly_rate": 50,
+        "status": "OCCUPIED",
+        "is_active": true
+      },
+      {
+        "id": 6,
+        "table_number": "PC-06",
+        "zone": "MAIN_HALL_PC",
+        "spec_summary": "Ryzen 5 7500F | RTX 5060 | RAM 32GB | จอ ROG 360Hz",
+        "hourly_rate": 50,
+        "status": "AVAILABLE",
+        "is_active": true
+      },
+      {
+        "id": 7,
+        "table_number": "PC-07",
+        "zone": "MAIN_HALL_PC",
+        "spec_summary": "Ryzen 5 7500F | RTX 5060 | RAM 32GB | จอ ROG 360Hz",
+        "hourly_rate": 50,
+        "status": "OCCUPIED",
+        "is_active": true
+      },
+      {
+        "id": 8,
+        "table_number": "PC-08",
+        "zone": "MAIN_HALL_PC",
+        "spec_summary": "Ryzen 5 7500F | RTX 5060 | RAM 32GB | จอ ROG 360Hz",
+        "hourly_rate": 50,
+        "status": "AVAILABLE",
+        "is_active": true
+      },
+      {
+        "id": 9,
+        "table_number": "PC-09",
+        "zone": "MAIN_HALL_PC",
+        "spec_summary": "Ryzen 5 7500F | RTX 5060 | RAM 32GB | จอ ZOWIE 144Hz",
+        "hourly_rate": 50,
+        "status": "AVAILABLE",
+        "is_active": true
+      },
+      {
+        "id": 10,
+        "table_number": "PC-10",
+        "zone": "MAIN_HALL_PC",
+        "spec_summary": "Ryzen 5 7500F | RTX 5060 | RAM 32GB | จอ ZOWIE 144Hz",
+        "hourly_rate": 50,
+        "status": "MAINTENANCE",
+        "is_active": true
+      },
+      {
+        "id": 11,
+        "table_number": "PC-11",
+        "zone": "MAIN_HALL_PC",
+        "spec_summary": "Ryzen 5 7500F | RTX 5060 | RAM 32GB | จอ ZOWIE 144Hz",
+        "hourly_rate": 50,
+        "status": "AVAILABLE",
+        "is_active": true
+      },
+      {
+        "id": 12,
+        "table_number": "PC-12",
+        "zone": "MAIN_HALL_PC",
+        "spec_summary": "Ryzen 5 7500F | RTX 5060 | RAM 32GB | จอ ZOWIE 144Hz",
+        "hourly_rate": 50,
+        "status": "AVAILABLE",
+        "is_active": true
+      },
+      {
+        "id": 13,
+        "table_number": "PC-13",
+        "zone": "MAIN_HALL_PC",
+        "spec_summary": "Ryzen 5 7500F | RTX 5060 | RAM 32GB | จอ ZOWIE 144Hz",
+        "hourly_rate": 50,
+        "status": "AVAILABLE",
+        "is_active": true
+      },
+      {
+        "id": 14,
+        "table_number": "PC-14",
+        "zone": "MAIN_HALL_PC",
+        "spec_summary": "Ryzen 5 7500F | RTX 5060 | RAM 32GB | จอ ROG 360Hz",
+        "hourly_rate": 50,
+        "status": "OCCUPIED",
+        "is_active": true
+      },
+      {
+        "id": 15,
+        "table_number": "PS5-01",
+        "zone": "PLAYSTATION_5",
+        "spec_summary": "PlayStation 5 Console Zone",
+        "hourly_rate": 100,
+        "status": "AVAILABLE",
+        "is_active": true
+      },
+      {
+        "id": 16,
+        "table_number": "POOL-01",
+        "zone": "POOL_TABLE",
+        "spec_summary": "Member Pool Table (สมาชิกเล่นฟรี)",
+        "hourly_rate": 0,
+        "status": "AVAILABLE",
+        "is_active": true
+      }
+    ],
+    "menu_items": [
+      {
+        "id": 1,
+        "name": "ออสเตรเลียน สแมช",
+        "category": "BURGERS",
+        "description": "เนื้อออสเตรเลีย ชีส หอมทอด แตงกวาดอง ซอส และขนมปังบริยอช (เพิ่มเนื้อชั้นสอง +69฿ / คอมโบ +50฿)",
+        "price": 229,
+        "price_note": null,
+        "is_available": true,
+        "is_deleted": false
+      },
+      {
+        "id": 2,
+        "name": "เบอร์เกอร์ไก่",
+        "category": "BURGERS",
+        "description": "ไก่ทอดกรอบ ผักกาด พาร์เมซาน เนยกระเทียม และขนมปังบริยอช (คอมโบ +50฿)",
+        "price": 209,
+        "price_note": null,
+        "is_available": true,
+        "is_deleted": false
+      },
+      {
+        "id": 3,
+        "name": "ไทย สแมช",
+        "category": "BURGERS",
+        "description": "เนื้อไทย ชีส หอมทอด แตงกวาดอง ซอส และขนมปังบริยอช (เพิ่มเนื้อชั้นสอง +49฿ / คอมโบ +50฿)",
+        "price": 189,
+        "price_note": null,
+        "is_available": true,
+        "is_deleted": false
+      },
+      {
+        "id": 4,
+        "name": "ข้าวไก่กระเทียม",
+        "category": "MAINS",
+        "description": "ข้าวสวยร้อนๆ เสิร์ฟพร้อมไก่ทอดกระเทียม",
+        "price": 139,
+        "price_note": null,
+        "is_available": true,
+        "is_deleted": false
+      },
+      {
+        "id": 5,
+        "name": "ข้าวไก่เทริยากิ",
+        "category": "MAINS",
+        "description": "ข้าวสวยร้อนๆ เสิร์ฟพร้อมไก่ย่างซอสเทริยากิ",
+        "price": 139,
+        "price_note": null,
+        "is_available": true,
+        "is_deleted": false
+      },
+      {
+        "id": 6,
+        "name": "บะหมี่เกาหลี",
+        "category": "MAINS",
+        "description": "ใส่ไข่ เลือกเกี๊ยวซ่าหรือไส้กรอก",
+        "price": 129,
+        "price_note": null,
+        "is_available": true,
+        "is_deleted": false
+      },
+      {
+        "id": 7,
+        "name": "สปาเก็ตตี้ซอสมะเขือเทศ",
+        "category": "MAINS",
+        "description": "ไก่สับและไส้กรอก",
+        "price": 139,
+        "price_note": null,
+        "is_available": true,
+        "is_deleted": false
+      },
+      {
+        "id": 8,
+        "name": "คอร์นด็อก",
+        "category": "SNACKS",
+        "description": "มันฝรั่ง ไส้กรอก และมอสซาเรลล่า",
+        "price": 129,
+        "price_note": null,
+        "is_available": true,
+        "is_deleted": false
+      },
+      {
+        "id": 9,
+        "name": "ไก่ป๊อปรสเผ็ด 200 กรัม",
+        "category": "SNACKS",
+        "description": "ไก่ป๊อปทอดกรอบคลุกผงปรุงรสเผ็ด ขนาด 200 กรัม",
+        "price": 179,
+        "price_note": null,
+        "is_available": true,
+        "is_deleted": false
+      },
+      {
+        "id": 10,
+        "name": "ชิกเก้นสตริปส์ 200 กรัม",
+        "category": "SNACKS",
+        "description": "เนื้อไก่เส้นทอดกรอบ ขนาด 200 กรัม",
+        "price": 189,
+        "price_note": null,
+        "is_available": true,
+        "is_deleted": false
+      },
+      {
+        "id": 11,
+        "name": "นักเก็ตไก่ 9 ชิ้น",
+        "category": "SNACKS",
+        "description": "นักเก็ตไก่ทอดสีเหลืองทอง 9 ชิ้น",
+        "price": 109,
+        "price_note": null,
+        "is_available": true,
+        "is_deleted": false
+      },
+      {
+        "id": 12,
+        "name": "เฟรนช์ฟรายส์ 200 กรัม",
+        "category": "SNACKS",
+        "description": "เฟรนช์ฟรายส์ทอดกรอบ ขนาด 200 กรัม",
+        "price": 69,
+        "price_note": null,
+        "is_available": true,
+        "is_deleted": false
+      },
+      {
+        "id": 13,
+        "name": "แพนเค้ก",
+        "category": "SWEETS",
+        "description": "แพนเค้กนุ่มเสิร์ฟพร้อมน้ำเชื่อม",
+        "price": 89,
+        "price_note": null,
+        "is_available": true,
+        "is_deleted": false
+      },
+      {
+        "id": 14,
+        "name": "แพนเค้กช็อกโกแลต",
+        "category": "SWEETS",
+        "description": "แพนเค้กราดซอสช็อกโกแลตเข้มข้น",
+        "price": 109,
+        "price_note": null,
+        "is_available": true,
+        "is_deleted": false
+      },
+      {
+        "id": 15,
+        "name": "แพนเค้ก + ชา 1 กา",
+        "category": "SWEETS",
+        "description": "เซ็ตแพนเค้กเสิร์ฟคู่กับชาร้อน 1 กา",
+        "price": 169,
+        "price_note": null,
+        "is_available": true,
+        "is_deleted": false
+      },
+      {
+        "id": 16,
+        "name": "บริยอชสลัดไข่และครีมชีส",
+        "category": "SWEETS",
+        "description": "ขนมปังบริยอชสอดไส้สลัดไข่และครีมชีส",
+        "price": null,
+        "price_note": "สอบถามราคา",
+        "is_available": true,
+        "is_deleted": false
+      },
+      {
+        "id": 17,
+        "name": "น้ำเปล่า / โซดา",
+        "category": "DRINKS",
+        "description": "น้ำดื่มบรรจุขวด หรือ โซดาเย็น",
+        "price": 20,
+        "price_note": null,
+        "is_available": true,
+        "is_deleted": false
+      },
+      {
+        "id": 18,
+        "name": "น้ำอัดลม",
+        "category": "DRINKS",
+        "description": "Coke, Coke Zero, Fanta, Sprite, Schweppes หรือ Lipton",
+        "price": 40,
+        "price_note": null,
+        "is_available": true,
+        "is_deleted": false
+      },
+      {
+        "id": 19,
+        "name": "เรดบูล เอนเนอร์จีโซดา",
+        "category": "DRINKS",
+        "description": "เครื่องดื่มชูกำลังผสมโซดาเพิ่มความสดชื่น",
+        "price": 60,
+        "price_note": null,
+        "is_available": true,
+        "is_deleted": false
+      },
+      {
+        "id": 20,
+        "name": "Monster",
+        "category": "DRINKS",
+        "description": "เครื่องดื่มชูกำลัง Monster Energy",
+        "price": 90,
+        "price_note": null,
+        "is_available": true,
+        "is_deleted": false
+      },
+      {
+        "id": 21,
+        "name": "Red Bull / Perrier",
+        "category": "DRINKS",
+        "description": "เครื่องดื่ม Red Bull นำเข้า หรือ น้ำแร่มีฟอง Perrier",
+        "price": 120,
+        "price_note": null,
+        "is_available": true,
+        "is_deleted": false
+      },
+      {
+        "id": 22,
+        "name": "เชค 16 oz",
+        "category": "DRINKS",
+        "description": "มะม่วง สับปะรด แตงโม วานิลลา มะพร้าว หรือโอรีโอ",
+        "price": null,
+        "price_note": "สอบถามราคา",
+        "is_available": true,
+        "is_deleted": false
+      }
+    ],
+    "audit_logs": [
+      {
+        "id": 1,
+        "admin_id": 1,
+        "action": "CREATE_TABLE",
+        "target_table": "tables",
+        "target_id": 1,
+        "detail": "เพิ่มจุดให้บริการ PC-01 (MAIN_HALL_PC - MSI 300Hz)"
+      },
+      {
+        "id": 2,
+        "admin_id": 1,
+        "action": "CREATE_MENU",
+        "target_table": "menu_items",
+        "target_id": 1,
+        "detail": "เพิ่มเมนู ออสเตรเลียน สแมช ราคา 229.00 บาท"
+      },
+      {
+        "id": 3,
+        "admin_id": 1,
+        "action": "UPDATE_TABLE",
+        "target_table": "tables",
+        "target_id": 10,
+        "detail": "เปลี่ยนสถานะ PC-10 เป็น MAINTENANCE เพื่อตรวจเช็กอุปกรณ์"
+      }
+    ]
+  }
+}

@@ -1,0 +1,476 @@
+openapi: 3.1.0
+info:
+  title: 33X28 E-Sport Club API
+  version: 1.0.0
+servers:
+  - url: http://localhost:3000
+paths:
+  /api/health:
+    get:
+      summary: Check API and database health
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    type: string
+                    const: ok
+  /api/auth/login:
+    post:
+      summary: Sign in and receive a bearer token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [username, password]
+              properties:
+                username:
+                  type: string
+                  maxLength: 50
+                password:
+                  type: string
+                  maxLength: 256
+      responses:
+        "200":
+          description: Authenticated
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [access_token, token_type, expires_in, user]
+                properties:
+                  access_token:
+                    type: string
+                  token_type:
+                    type: string
+                    const: Bearer
+                  expires_in:
+                    type: integer
+                    const: 3600
+                  user:
+                    $ref: "#/components/schemas/User"
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+        "429":
+          description: Login rate limit exceeded
+  /api/tables:
+    get:
+      summary: List active stations
+      responses:
+        "200":
+          description: Active stations with current status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TableList"
+  /api/menus:
+    get:
+      summary: List non-deleted menu items, including temporarily unavailable items
+      responses:
+        "200":
+          description: Public menu items
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MenuList"
+  /api/menu:
+    get:
+      deprecated: true
+      summary: Legacy alias for listing public menu items
+      responses:
+        "200":
+          description: Public menu items
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MenuList"
+  /api/admin/tables:
+    get:
+      security:
+        - bearerAuth: []
+      summary: List all stations, including inactive stations
+      responses:
+        "200":
+          description: All stations
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TableList"
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+    post:
+      security:
+        - bearerAuth: []
+      summary: Create a station
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [table_number, zone, hourly_rate]
+              properties:
+                table_number:
+                  type: string
+                  maxLength: 20
+                  pattern: "^[A-Za-z0-9-]+$"
+                zone:
+                  type: string
+                  enum: [MAIN_HALL_PC, PLAYSTATION_5, POOL_TABLE]
+                spec_summary:
+                  type: [string, "null"]
+                  maxLength: 255
+                hourly_rate:
+                  type: number
+                  minimum: 0
+                status:
+                  type: string
+                  enum: [AVAILABLE, OCCUPIED, MAINTENANCE]
+                  default: AVAILABLE
+      responses:
+        "201":
+          description: Station created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreatedRecord"
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+  /api/admin/tables/{id}:
+    patch:
+      security:
+        - bearerAuth: []
+      summary: Change a station's status
+      parameters:
+        - $ref: "#/components/parameters/id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [AVAILABLE, OCCUPIED, MAINTENANCE]
+      responses:
+        "204":
+          description: Status updated
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+    delete:
+      security:
+        - bearerAuth: []
+      summary: Soft-delete a station unless it is occupied
+      parameters:
+        - $ref: "#/components/parameters/id"
+      responses:
+        "204":
+          description: Station deactivated
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+  /api/admin/menus:
+    get:
+      security:
+        - bearerAuth: []
+      summary: List all menu items, including unavailable and deleted items
+      responses:
+        "200":
+          description: All menu items
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MenuList"
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+    post:
+      security:
+        - bearerAuth: []
+      summary: Create a menu item
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [name, category, price]
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 120
+                category:
+                  type: string
+                  enum: [BURGERS, MAINS, SNACKS, SWEETS, DRINKS]
+                description:
+                  type: [string, "null"]
+                price:
+                  type: [number, "null"]
+                  minimum: 0
+                price_note:
+                  type: [string, "null"]
+                  maxLength: 100
+                is_available:
+                  type: boolean
+                  default: true
+      responses:
+        "201":
+          description: Menu item created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreatedRecord"
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/admin/menus/{id}:
+    patch:
+      security:
+        - bearerAuth: []
+      summary: Edit a menu item or change its availability
+      parameters:
+        - $ref: "#/components/parameters/id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              additionalProperties: false
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 120
+                category:
+                  type: string
+                  enum: [BURGERS, MAINS, SNACKS, SWEETS, DRINKS]
+                description:
+                  type: [string, "null"]
+                  maxLength: 5000
+                price:
+                  type: [number, "null"]
+                  minimum: 0
+                price_note:
+                  type: [string, "null"]
+                  maxLength: 100
+                is_available:
+                  type: boolean
+      responses:
+        "204":
+          description: Menu item updated
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+    delete:
+      security:
+        - bearerAuth: []
+      summary: Soft-delete a menu item
+      parameters:
+        - $ref: "#/components/parameters/id"
+      responses:
+        "204":
+          description: Menu item deleted
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+  /api/admin/audit-logs:
+    get:
+      security:
+        - bearerAuth: []
+      summary: List the latest 100 audit records
+      responses:
+        "200":
+          description: Audit records
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/AuditLog"
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    User:
+      type: object
+      required: [id, username, display_name, role]
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        display_name:
+          type: string
+        role:
+          type: string
+          enum: [ADMIN, CUSTOMER]
+    Table:
+      type: object
+      required: [id, table_number, zone, spec_summary, hourly_rate, status, is_active]
+      properties:
+        id:
+          type: integer
+        table_number:
+          type: string
+        zone:
+          type: string
+        spec_summary:
+          type: [string, "null"]
+        hourly_rate:
+          type: number
+        status:
+          type: string
+          enum: [AVAILABLE, OCCUPIED, MAINTENANCE]
+        is_active:
+          type: boolean
+    MenuItem:
+      type: object
+      required: [id, name, category, description, price, price_note, is_available, is_deleted]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        category:
+          type: string
+          enum: [BURGERS, MAINS, SNACKS, SWEETS, DRINKS]
+        description:
+          type: [string, "null"]
+        price:
+          type: [number, "null"]
+        price_note:
+          type: [string, "null"]
+        is_available:
+          type: boolean
+        is_deleted:
+          type: boolean
+    AuditLog:
+      type: object
+      required: [id, admin_id, admin_name, action, target_table, target_id, detail, timestamp]
+      properties:
+        id:
+          type: integer
+        admin_id:
+          type: integer
+        admin_name:
+          type: string
+        action:
+          type: string
+        target_table:
+          type: string
+        target_id:
+          type: integer
+        detail:
+          type: [string, "null"]
+        timestamp:
+          type: string
+    TableList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Table"
+    MenuList:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/MenuItem"
+    CreatedRecord:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [id]
+          properties:
+            id:
+              type: integer
+  parameters:
+    id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+  responses:
+    Error:
+      description: Error response
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: object
+                required: [code, message]
+                properties:
+                  code:
+                    type: string
+                  message:
+                    type: string
