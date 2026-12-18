@@ -35,6 +35,7 @@
     "typescript": "^5.8.2"
   },
   "overrides": {
-    "tar": "^8.0.2"
+    "node-gyp": "13.2.0",
+    "tar": "8.0.2"
   }
 }
